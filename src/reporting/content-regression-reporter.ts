@@ -168,7 +168,10 @@ export default class ContentRegressionReporter implements Reporter {
     const durableDirectory = path.resolve(process.cwd(), '.regression-runs');
     fs.mkdirSync(durableDirectory, { recursive: true });
     fs.writeFileSync(
-      path.join(durableDirectory, 'content-regression-created-nodes.json'),
+      path.join(
+        durableDirectory,
+        `${selected.target}-${selected.tier}-content-regression-created-nodes.json`,
+      ),
       `${JSON.stringify(
         {
           environment,

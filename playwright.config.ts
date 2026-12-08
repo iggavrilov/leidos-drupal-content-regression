@@ -20,9 +20,9 @@ export default defineConfig({
   use: {
     baseURL: environment.baseUrl,
     httpCredentials,
-    trace: environment.tier === 'stage' ? 'off' : 'retain-on-failure',
-    screenshot: environment.tier === 'stage' ? 'off' : 'only-on-failure',
-    video: environment.tier === 'stage' ? 'off' : 'retain-on-failure',
+    trace: 'off',
+    screenshot: 'off',
+    video: 'off',
   },
   projects: [
     {

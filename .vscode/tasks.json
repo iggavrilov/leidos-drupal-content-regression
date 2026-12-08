@@ -1,0 +1,205 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "QA: Install dependencies",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "ci"
+      ],
+      "problemMatcher": [],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "QA: Install Chromium",
+      "type": "shell",
+      "command": "npx",
+      "args": [
+        "playwright",
+        "install",
+        "chromium"
+      ],
+      "problemMatcher": [],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "QA: TypeScript",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "problemMatcher": [],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "QA: Offline validation",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "qa:offline"
+      ],
+      "problemMatcher": [],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "QA: config",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/qa.cjs",
+        "config",
+        "--target",
+        "${input:website}",
+        "--tier",
+        "${input:environment}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "QA: auth",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/qa.cjs",
+        "auth",
+        "--target",
+        "${input:website}",
+        "--tier",
+        "${input:environment}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "QA: smoke",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/qa.cjs",
+        "smoke",
+        "--target",
+        "${input:website}",
+        "--tier",
+        "${input:environment}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "QA: content",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/qa.cjs",
+        "content",
+        "--target",
+        "${input:website}",
+        "--tier",
+        "${input:environment}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "QA: publish",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/qa.cjs",
+        "publish",
+        "--target",
+        "${input:website}",
+        "--tier",
+        "${input:environment}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    },
+    {
+      "label": "QA: report",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/qa.cjs",
+        "report",
+        "--target",
+        "${input:website}",
+        "--tier",
+        "${input:environment}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "website",
+      "type": "pickString",
+      "description": "Website (CMS supports development only)",
+      "options": [
+        "leidos",
+        "benefits",
+        "qtcm",
+        "cms"
+      ]
+    },
+    {
+      "id": "environment",
+      "type": "pickString",
+      "description": "Environment: exact configured tier",
+      "options": [
+        "development",
+        "stage"
+      ]
+    }
+  ]
+}

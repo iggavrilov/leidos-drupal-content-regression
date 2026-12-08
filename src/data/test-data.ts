@@ -14,7 +14,10 @@ export function generateConfiguredTestData(
   const runId = generateRunId();
   const createValues: Record<string, string> = {};
   const updateValues: Record<string, string> = {};
-  const stageSegment = applySelectedDrupalTarget().tier === 'stage' ? 'STAGE-' : '';
+  const selected = applySelectedDrupalTarget();
+  const stageSegment = selected.tier === 'stage'
+    ? selected.target === 'benefits' ? 'BENEFITS-STAGE-' : selected.target === 'qtcm' ? 'QTCM-STAGE-' : 'STAGE-'
+    : '';
   const title = `${AUTOMATED_CONTENT_PREFIX}${stageSegment}${config.testData.titleSegment}-${runId}`;
   createValues[config.testData.titleKey] = title;
   updateValues[config.testData.titleKey] = `${title}-UPDATED`;

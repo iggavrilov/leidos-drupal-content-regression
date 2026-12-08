@@ -24,6 +24,7 @@ for (const approvedOrigin of [
   'https://benefits-dev.leidos.com',
   'https://benefits-stage.leidos.com',
   'https://dev.qtcm.com',
+  'https://stage.qtcm.com',
   'https://dev-cms.leidos.com',
 ] as const) {
   test(`${approvedOrigin} is an exact writable Drupal target and resolves canonically`, () => {
@@ -107,3 +108,9 @@ test('selected target and tier cannot be crossed with another approved origin', 
     for (const [key, value] of Object.entries({ DRUPAL_TARGET: original.target, DRUPAL_TIER: original.tier, DRUPAL_ENVIRONMENT: original.environment, DRUPAL_BASE_URL: original.base })) value === undefined ? delete process.env[key] : process.env[key] = value;
   }
 });
+
+for (const invalid of ['http://stage.qtcm.com','https://stage.qtcm.com.evil.example','https://sub.stage.qtcm.com','https://stage.qtcm.com:8443','https://stage.qtcm.com/admin','https://stage.qtcm.com/?preview=1','https://stage.qtcm.com/#fragment','https://user:password@stage.qtcm.com']) test('QTCM Stage rejects non-exact origin '+invalid,()=>{expect(()=>assertExplicitNonProductionEnvironment('develop',invalid)).toThrow();});
+
+import {assertPublishingAllowed} from '../src/config/write-safety';
+test('publication without explicit opt-in is blocked',()=>{const prior=process.env.DRUPAL_ALLOW_PUBLISH;try{Object.assign(process.env,{DRUPAL_TARGET:'leidos',DRUPAL_TIER:'stage',DRUPAL_BASE_URL:'https://stage.leidos.com',DRUPAL_ENVIRONMENT:'develop',DRUPAL_ALLOW_PUBLISH:'false'});expect(()=>assertPublishingAllowed()).toThrow('DRUPAL_ALLOW_PUBLISH=true');}finally{if(prior===undefined)delete process.env.DRUPAL_ALLOW_PUBLISH;else process.env.DRUPAL_ALLOW_PUBLISH=prior;}});
+test('missing explicit target cannot start a write',()=>{delete process.env.DRUPAL_TARGET;delete process.env.DRUPAL_TIER;expect(()=>assertExplicitNonProductionEnvironment()).toThrow('explicit DRUPAL_TARGET');});

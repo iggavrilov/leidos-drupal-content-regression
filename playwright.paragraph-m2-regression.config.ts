@@ -10,6 +10,6 @@ export default defineConfig({
   testDir: './tests', testMatch: 'paragraph-m2-regression.spec.ts', outputDir: 'test-results/paragraph-m2-regression-playwright', timeout: 300_000,
   workers: 1, retries: 0, fullyParallel: false,
   reporter: [['list'], ['./src/reporting/paragraph-m2-reporter.ts'], ['html', { open: 'never', outputFolder: 'playwright-report/paragraph-m2-regression' }]],
-  use: { baseURL: environment.baseUrl, httpCredentials: { username: credentials.basicAuthUsername, password: credentials.basicAuthPassword }, trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'retain-on-failure' },
+  use: { baseURL: environment.baseUrl, httpCredentials: { username: credentials.basicAuthUsername, password: credentials.basicAuthPassword, origin: environment.baseUrl }, trace: 'off', screenshot: 'off', video: 'off' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

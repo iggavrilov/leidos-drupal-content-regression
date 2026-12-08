@@ -17,8 +17,8 @@ export default defineConfig({
   reporter: [['list'], ['./src/reporting/paragraph-m3-reporter.ts'], ['html', { open: 'never', outputFolder: 'playwright-report/paragraph-m3-regression' }]],
   use: {
     baseURL: environment.baseUrl,
-    httpCredentials: { username: credentials.basicAuthUsername, password: credentials.basicAuthPassword },
-    trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'retain-on-failure',
+    httpCredentials: { username: credentials.basicAuthUsername, password: credentials.basicAuthPassword, origin: environment.baseUrl },
+    trace: 'off', screenshot: 'off', video: 'off',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

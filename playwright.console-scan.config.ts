@@ -8,6 +8,6 @@ export default defineConfig({
   retries: 0,
   workers: 1,
   reporter: [['line']],
-  use: { trace: 'retain-on-failure', screenshot: 'off', video: 'off' },
+  use: { trace: 'off', screenshot: 'off', video: 'off' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

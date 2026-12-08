@@ -151,19 +151,21 @@ async function openOwnedNodeView(page: Page, config: ContentTypeConfig, source: 
   if (!Number.isInteger(source.nodeId) || source.nodeId <= 0 || source.machineName !== config.machineName || !hasAutomatedContentPrefix(source.title)) {
     throw new Error(`Unsafe publishing source identity for ${config.label}.`);
   }
-  const response = await page.goto(`/node/${source.nodeId}`, { waitUntil: 'domcontentloaded' });
+  const response = await page.goto(`/node/${source.nodeId}`, { waitUntil: 'commit', timeout: 45_000 });
   const heading = page.getByRole('heading', { level: 1, name: source.title, exact: true });
+  if (response && response.status() < 400) await heading.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
   const publicPageVisible = !!response && response.status() < 400 && (await heading.count()) === 1;
   if (publicPageVisible) return;
 
-  const editResponse = await page.goto(`/node/${source.nodeId}/edit`, { waitUntil: 'domcontentloaded' });
-  const editForm = page.locator(config.formSelector);
+  const editResponse = await page.goto(`/node/${source.nodeId}/edit`, { waitUntil: 'commit', timeout: 45_000 });
+  const editForm = page.locator(config.formSelector).filter({ visible: true });
+  await editForm.waitFor({ state: 'visible', timeout: 45_000 });
   const title = editForm.locator(config.titleField.selector);
   if (!editResponse || editResponse.status() >= 400 || (await editForm.count()) !== 1 || (await title.count()) !== 1 || (await title.inputValue()) !== source.title) {
     throw new Error(`Exact ${config.label} source-node ownership could not be proven.`);
   }
 
-  const viewResponse = await page.goto(`/node/${source.nodeId}`, { waitUntil: 'domcontentloaded' });
+  const viewResponse = await page.goto(`/node/${source.nodeId}`, { waitUntil: 'commit', timeout: 45_000 });
   if (viewResponse && viewResponse.status() >= 400 && viewResponse.status() !== 403 && !(config.machineName === 'insight_external' && viewResponse.status() === 404)) {
     throw new Error(`${config.label} exact node view could not be reopened.`);
   }
@@ -181,8 +183,9 @@ export async function inspectOwnedNodeModeration(
   let transitionSelector: string = moderationSelectors.transition;
   let submitSelector: string = moderationSelectors.apply;
   if ((await form.count()) === 0) {
-    const editResponse = await page.goto(`/node/${source.nodeId}/edit`, { waitUntil: 'domcontentloaded' });
-    form = page.locator(config.formSelector);
+    const editResponse = await page.goto(`/node/${source.nodeId}/edit`, { waitUntil: 'commit', timeout: 45_000 });
+    form = page.locator(config.formSelector).filter({ visible: true });
+    await form.waitFor({ state: 'visible', timeout: 45_000 });
     const title = form.locator(config.titleField.selector);
     if (!editResponse || editResponse.status() >= 400 || (await form.count()) !== 1 || (await title.count()) !== 1 || (await title.inputValue()) !== source.title) {
       throw new Error(`Exact ${config.label} published-state ownership could not be proven.`);
@@ -194,6 +197,7 @@ export async function inspectOwnedNodeModeration(
   if ((await form.count()) !== 1) throw new Error(`${config.label} moderation form was not found uniquely.`);
   const select = form.locator(transitionSelector);
   if ((await select.count()) !== 1) throw new Error(`${config.label} Change to control was not found uniquely.`);
+  await select.waitFor({ state: 'visible', timeout: 45_000 });
   const options = await select.locator('option').evaluateAll((elements) => elements.map((element) => {
     const option = element as HTMLOptionElement;
     return { label: option.textContent?.replace(/\s+/g, ' ').trim() ?? '', value: option.value, selected: option.selected, disabled: option.disabled };
@@ -274,8 +278,15 @@ async function populateAssignment(page: Page, form: Locator, control: Assignment
   }
   const exactMatches = candidates.filter((candidate) => candidate.username === expected && (candidate.entityId === undefined || candidate.entityId === expectedId)).length;
   console.log(`exact expected matches: ${exactMatches}`);
+  // Select the exact verified active candidate with normal keyboard input; popup position can change during pointer targeting.
   await field.focus();
-  for (let index = 0; index <= expectedIndex; index += 1) await field.press('ArrowDown');
+  if (!(await field.evaluate(element => document.activeElement === element))) throw new PublishingBlockedError('assignee field focus ownership could not be verified');
+  let activeIndex = await suggestions.evaluateAll(elements => elements.findIndex(element => element.classList.contains('ui-state-active') || !!element.querySelector('.ui-state-active')));
+  for (let step = 0; step <= candidates.length && activeIndex !== expectedIndex; step += 1) {
+    await field.press('ArrowDown');
+    activeIndex = await suggestions.evaluateAll(elements => elements.findIndex(element => element.classList.contains('ui-state-active') || !!element.querySelector('.ui-state-active')));
+  }
+  if (activeIndex !== expectedIndex) throw new PublishingBlockedError('the exact assignee candidate was not active for keyboard selection');
   await field.press('Enter');
   const resolved = (await field.inputValue()).trim();
   const resolvedIdentity = /^(.*\S)\s+\((\d+)\)$/.exec(resolved);

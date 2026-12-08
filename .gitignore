@@ -12,5 +12,16 @@ artifacts/
 .env.*
 !.env.example
 .browser-profiles/
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 tests/.tmp-*.spec.ts
+
+.auth/
+playwright/.auth/
+*storage-state*.json
+*storageState*.json
+*.har
+*.webm
+*.log
+*.pem
+*.key

@@ -23,6 +23,9 @@ Known approved origins (exact HTTPS roots only):
 - CMS DEV: `https://dev-cms.leidos.com`
 - Leidos Stage: `https://stage.leidos.com` (`DRUPAL_TARGET=leidos`, `DRUPAL_TIER=stage`)
 
+- Benefits Stage: `https://benefits-stage.leidos.com` (`benefits:stage`).
+- QTCM Stage: `https://stage.qtcm.com` (`qtcm:stage`).
+
 - Never infer authorization from a similar hostname.
 - Never use wildcard/suffix hostname authorization.
 - For current component-functional work, use **DEVV only** unless a task explicitly requests another approved environment.
@@ -31,7 +34,7 @@ Known approved origins (exact HTTPS roots only):
 
 Preserve `src/config/write-safety.ts`. Drupal writes require `DRUPAL_ENVIRONMENT=develop` and an exact approved HTTPS origin.
 
-Reject: production, unsupported target/tier combinations, arbitrary/lookalike hosts, alternate ports, embedded credentials, unexpected root path/query/fragment, and target/base-URL conflicts. Stage writes are allowed only for the explicit Leidos Stage mapping and the same exact-origin guard.
+Reject: production, unsupported target/tier combinations, arbitrary/lookalike hosts, alternate ports, embedded credentials, unexpected root path/query/fragment, and target/base-URL conflicts. Stage writes require an explicit configured website/tier mapping and the same exact-origin guard.
 
 - Never run Drupal write tests on production.
 - Never run destructive Drupal operations unless explicitly requested.
@@ -64,8 +67,8 @@ Never expose: passwords, Basic Auth values, tokens, cookies, session IDs, Author
 
 Expected DEVV workflow assignee (use the existing guard; exact match required):
 
-- username: `igor.gavrilov`
-- entity ID: `17636`
+- Configure the selected environment’s local `*_WORKFLOW_ASSIGNEE_USERNAME` and `*_WORKFLOW_ASSIGNEE_ID`.
+- No personal account is assumed; exact configured identity must still be verified.
 
 - Never choose the first/random autocomplete result.
 - Never assume search text equals the resolved entity label.

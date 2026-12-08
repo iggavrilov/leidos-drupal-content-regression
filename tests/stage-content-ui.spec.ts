@@ -40,11 +40,11 @@ for (const matches of [true, false]) test('external standalone 404 uses exact ed
   else await expect(inspect).rejects.toThrow('ownership');
 });
 import { selectAutomationImageFixture } from '../src/content/media/media-library';
-for (const ambiguous of [false, true]) test('media selection requires exact ID/name uniqueness: ' + ambiguous, async ({ page }) => {
-  await page.setContent('<input type="button" name="field_media_image-media-library-open-button" value="Choose image" onclick="document.querySelector(\'.ui-dialog\').hidden=false"><div class="ui-dialog" role="dialog" hidden><select><option value="core" selected>Media Types</option></select><label>Name<input name="name"></label><button type="button">Apply</button><label><input type="checkbox" name="media_library_select_form[5921]" aria-label="Select Existing verified image.jpg">Select Existing verified image.jpg</label>' + (ambiguous ? '<label><input type="checkbox" name="media_library_select_form[9999]" aria-label="Select Existing verified image.jpg">Select Existing verified image.jpg</label>' : '') + '<button type="button" onclick="this.closest(\'.ui-dialog\').hidden=true">Insert selected</button></div><script>window.Drupal={ajax:{instances:{fixture:{element:document.querySelector(\'input[type=button]\')}}}};</script>');
+for (const scenario of ['unique', 'same-name-other-id', 'duplicate-exact-id']) test('media selection requires exact ID/name uniqueness: ' + scenario, async ({ page }) => {
+  await page.setContent('<input type="button" name="field_media_image-media-library-open-button" value="Choose image" onclick="document.querySelector(\'.ui-dialog\').hidden=false"><div class="ui-dialog" role="dialog" hidden><select><option value="core" selected>Media Types</option></select><label>Name<input name="name"></label><button type="button">Apply</button><label><input type="checkbox" name="media_library_select_form[5921]" aria-label="Select Existing verified image.jpg">Select Existing verified image.jpg</label>' + (scenario !== 'unique' ? '<label><input type="checkbox" name="media_library_select_form[' + (scenario === 'duplicate-exact-id' ? '5921' : '9999') + ']" aria-label="Select Existing verified image.jpg">Select Existing verified image.jpg</label>' : '') + '<button type="button" onclick="this.closest(\'.ui-dialog\').hidden=true">Insert selected</button></div><script>window.Drupal={ajax:{instances:{fixture:{element:document.querySelector(\'input[type=button]\')}}}};</script>');
   const select = selectAutomationImageFixture(page, '5921', 'Existing verified image.jpg');
-  if (ambiguous) {
-    await expect(select).rejects.toThrow('not unique');
+  if (scenario === 'duplicate-exact-id') {
+    await expect(select).rejects.toThrow('uniquely');
     expect(await page.locator('input[type=checkbox]:checked').count()).toBe(0);
   } else {
     expect((await select).id).toBe('5921');

@@ -1,15 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
-import { getEffectiveCredentials, getEnvironmentConfig } from './src/config/environments';
+import { getEffectiveCredentials, getEnvironmentConfig, printExecutionSummary } from './src/config/environments';
 
+printExecutionSummary('publish');
 const environment = getEnvironmentConfig();
 const credentials = getEffectiveCredentials();
-const httpCredentials = { username: credentials.basicAuthUsername, password: credentials.basicAuthPassword };
+const httpCredentials = { username: credentials.basicAuthUsername, password: credentials.basicAuthPassword, origin: environment.baseUrl };
 
 export default defineConfig({
   testDir: './tests',
   testMatch: 'publishing-regression.spec.ts',
   outputDir: 'test-results/publishing-playwright',
-  timeout: 180_000,
+  timeout: environment.tier === 'stage' ? 600_000 : 180_000,
   retries: 0,
   workers: 1,
   fullyParallel: false,
@@ -22,9 +23,9 @@ export default defineConfig({
   use: {
     baseURL: environment.baseUrl,
     httpCredentials,
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    trace: 'off',
+    screenshot: 'off',
+    video: 'off',
   },
   projects: [
     {

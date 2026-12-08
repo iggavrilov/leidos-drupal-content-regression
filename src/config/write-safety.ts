@@ -8,10 +8,12 @@ const ALLOWED_WRITE_ORIGINS = new Set([
   'https://benefits-dev.leidos.com',
   'https://benefits-stage.leidos.com',
   'https://dev.qtcm.com',
+  'https://stage.qtcm.com',
   'https://dev-cms.leidos.com',
 ]);
 
 export function assertExplicitNonProductionEnvironment(environmentOverride?: string, baseUrlOverride?: string): string {
+  if (environmentOverride === undefined && baseUrlOverride === undefined && (!process.env.DRUPAL_TARGET?.trim() || !process.env.DRUPAL_TIER?.trim())) throw new Error('Writes require explicit DRUPAL_TARGET and DRUPAL_TIER selection.');
   const configuredBeforeResolution = process.env.DRUPAL_BASE_URL?.trim();
   const selected = environmentOverride === undefined && baseUrlOverride === undefined ? applySelectedDrupalTarget() : undefined;
   if (selected && configuredBeforeResolution && configuredBeforeResolution !== selected.baseUrl && configuredBeforeResolution !== `${selected.baseUrl}/`) {

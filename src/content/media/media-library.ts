@@ -143,6 +143,7 @@ async function findExactMedia(
     const disabled = await next.evaluate((element) => element.getAttribute('aria-disabled') === 'true' || Boolean(element.closest('.is-disabled, [aria-disabled="true"]')));
     if (disabled) break;
     await next.click();
+    await waitForMediaLibraryAjax(page);
     await page.waitForTimeout(750);
   }
   return [...matches.values()];
@@ -174,8 +175,15 @@ export async function selectAutomationImageFixture(
 ): Promise<AutomationMediaMatch> {
   const dialog = await openImageMediaLibrary(page);
   const matches = await findExactMedia(page, dialog, expectedName);
-  if (matches.length !== 1 || matches[0].name !== expectedName) throw new Error('Exact required Image identity was not unique.');
-  const media = matches[0];
+  const exact = matches.filter(
+    (match) => match.id === expectedId && match.name === expectedName,
+  );
+  if (exact.length !== 1) {
+    throw new Error(
+      `Exact required Image identity was not unique for media ${expectedId}; candidate IDs: ${matches.map((match) => match.id).join(', ') || 'none'}.`,
+    );
+  }
+  const media = exact[0];
   if (media.id !== expectedId) {
     throw new Error(
       `Automation Image fixture resolved to media ${media.id}, expected ${expectedId}.`,
@@ -416,7 +424,20 @@ async function applyMediaFilters(page: Page, dialog: Locator): Promise<void> {
     throw new Error('Media Library Apply filters control was not found uniquely.');
   }
   await apply.click();
+  await waitForMediaLibraryAjax(page);
   await page.waitForTimeout(750);
+}
+
+async function waitForMediaLibraryAjax(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => ![...document.querySelectorAll('.ajax-progress, .ajax-progress-throbber')]
+      .some((element) => {
+        const html = element as HTMLElement;
+        return Boolean(html.offsetWidth || html.offsetHeight);
+      }),
+    undefined,
+    { timeout: 45_000 },
+  );
 }
 
 async function checkboxAccessibleName(

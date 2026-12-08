@@ -1,8 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
-import { getEffectiveCredentials, getEnvironmentConfig } from './src/config/environments';
+import { getEffectiveCredentials, getEnvironmentConfig, printExecutionSummary } from './src/config/environments';
 import { assertExplicitNonProductionEnvironment } from './src/config/write-safety';
 
 assertExplicitNonProductionEnvironment();
+printExecutionSummary('content');
 const environment = getEnvironmentConfig();
 const credentials = getEffectiveCredentials();
 const httpCredentials = { username: credentials.basicAuthUsername, password: credentials.basicAuthPassword, origin: environment.baseUrl };
@@ -24,6 +25,7 @@ export default defineConfig({
   retries: 0,
   workers: 1,
   fullyParallel: false,
+  globalSetup: './src/content/global-setup.ts',
   reporter: [
     ['list'],
     ['./src/reporting/content-regression-reporter.ts'],
@@ -32,13 +34,14 @@ export default defineConfig({
   use: {
     baseURL: environment.baseUrl,
     httpCredentials,
-    trace: environment.tier === 'stage' ? 'off' : 'retain-on-failure',
-    screenshot: environment.tier === 'stage' ? 'off' : 'only-on-failure',
-    video: environment.tier === 'stage' ? 'off' : 'retain-on-failure',
+    trace: 'off',
+    screenshot: 'off',
+    video: 'off',
   },
-  projects: orderedProjects.map(([name, testFile]) => ({
+  projects: orderedProjects.map(([name, testFile], index) => ({
     name,
     testMatch: testFile,
+    dependencies: index === 0 ? [] : [orderedProjects[index - 1][0]],
     use: { ...devices['Desktop Chrome'] },
   })),
 });

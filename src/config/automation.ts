@@ -1,4 +1,4 @@
-import { applySelectedDrupalTarget } from './environments';
+import { applySelectedDrupalTarget, environmentPrefix } from './environments';
 
 export const AUTOMATED_CONTENT_PREFIX = 'QA-AUTOMATED-' as const;
 
@@ -15,8 +15,14 @@ interface SiteAutomationConfig {
 }
 
 const SITE_AUTOMATION_CONFIGS: Record<string, SiteAutomationConfig> = {
+  'https://stage.qtcm.com': {
+    imageMediaId: '3221',
+    imageMediaName: 'MOS-LQTC-Provider-Journey-Map.png',
+    protectedNodeIds: [],
+  },
   'https://benefits-stage.leidos.com': {
-    imageMediaId: '5921',
+    imageMediaId: '5961',
+    imageMediaName: 'QA-AUTOMATED-BENEFITS-STAGE-IMAGE-benefits-stage-20261119-114500-a7f3.png',
     authorNodeId: '621',
     authorTitle: "QA-AUTOMATED-BENEFITS-STAGE-Author-20261103-175709-dfae-UPDATED",
     protectedNodeIds: ['621', '626', '631', '636', '641', '646', '651'],
@@ -29,21 +35,24 @@ const SITE_AUTOMATION_CONFIGS: Record<string, SiteAutomationConfig> = {
     protectedNodeIds: ['25191', '25196', '25201', '25206', '25211', '25216', '25221', '25346', '25351', '25356', '25361', '25366', '25371', '25376'],
   },
   'https://devv.leidos.com': {
-    imageMediaId: '45396',
-    authorNodeId: '25206',
-    authorTitle: 'QA-AUTOMATED-Author-20261002-081920-170b-UPDATED',
+    imageMediaId: '45031',
+    imageMediaName: 'pathology_monitor.jpg',
+    authorNodeId: '25426',
+    authorTitle: 'QA-AUTOMATED-Author-20261117-124449-88e3-UPDATED',
     m3TextNodeId: '25011',
     protectedNodeIds: ['24946', '24951', '24956', '24961', '24966', '24971', '24976', '24981', '24986', '24991', '24996', '25001', '25006', '25011', '25016'],
   },
   'https://benefits-dev.leidos.com': {
-    imageMediaId: '5711',
-    authorNodeId: '631',
-    authorTitle: 'QA-AUTOMATED-Author-20261003-071743-caab-UPDATED',
+    imageMediaId: '5961',
+    imageMediaName: 'qa-automated-image.png',
+    authorNodeId: '641',
+    authorTitle: 'QA-AUTOMATED-Author-20261117-133958-d28a-UPDATED',
     m3TextNodeId: '651',
     protectedNodeIds: ['606', '611', '616', '621', '626', '631', '636', '641', '646', '651', '656'],
   },
   'https://dev.qtcm.com': {
     imageMediaId: '3221',
+    imageMediaName: 'MOS-LQTC-Provider-Journey-Map.png',
     authorNodeId: '1541',
     authorTitle: 'QA-AUTOMATED-Author-20260917-153921-e191-UPDATED',
     m3TextNodeId: '1566',
@@ -51,9 +60,18 @@ const SITE_AUTOMATION_CONFIGS: Record<string, SiteAutomationConfig> = {
   },
 };
 
+export function resolveImageFixtureOverride(prefix: string, local: Readonly<Record<string, string | undefined>>): {imageMediaId?: string; imageMediaName?: string} {
+  const id=local[prefix+'_IMAGE_MEDIA_ID']?.trim(), name=local[prefix+'_IMAGE_MEDIA_NAME']?.trim();
+  if ((id || name) && (!id || !/^[1-9]\d*$/.test(id) || !name)) throw new Error('Image fixture override requires both a positive scoped media ID and exact media name.');
+  return id && name ? {imageMediaId:id,imageMediaName:name} : {};
+}
+
 function activeSiteAutomationConfig(): SiteAutomationConfig {
   const configured = applySelectedDrupalTarget().baseUrl;
-  return configured ? SITE_AUTOMATION_CONFIGS[configured] ?? { protectedNodeIds: [] } : { protectedNodeIds: [] };
+  const defaults = SITE_AUTOMATION_CONFIGS[configured] ?? { protectedNodeIds: [] };
+  const prefix = environmentPrefix(applySelectedDrupalTarget());
+  const override = resolveImageFixtureOverride(prefix, process.env);
+  return { ...defaults, ...override };
 }
 
 const activeSite = activeSiteAutomationConfig();

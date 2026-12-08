@@ -1,3 +1,5 @@
+> Use the environment-scoped credentials and shared launcher in [README](../README.md). Generic credentials no longer resolve. Historical artifacts are not current readiness.
+
 # QA Demo Guide — 10 to 15 Minutes
 
 ## Unified visual PM report
@@ -279,3 +281,18 @@ selector, or application behavior, and avoid weakening assertions.
 - No content, Paragraph, publishing, cache, or full scanner suite is run live.
 - No form is submitted except the existing authorized Drupal login form.
 - No commit or push is required for the demonstration.
+
+## Full DEV regression (not for the short live demo)
+
+Use this only for an unattended, read-only run across the three approved DEV
+sites:
+
+```powershell
+npm run dev:regression
+```
+
+The command enforces a three-site authentication gate before scanning, keeps
+Production comparison disabled, runs desktop/mobile frontend coverage and
+GET-only Admin UI coverage, audits one representative homepage per site with
+Lighthouse, and writes `artifacts/dev-regression/report.html`. It can take well
+over an hour and must not be substituted for the short PM demo commands.

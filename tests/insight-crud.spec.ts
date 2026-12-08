@@ -1,12 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { loginToDrupal } from '../src/auth/drupal-login';
 import { ContentTypeRunner } from '../src/content/content-type-runner';
-import {
-  AUTOMATED_AUTHOR_NODE_ID,
-  AUTOMATED_CONTENT_PREFIX,
-  AUTOMATED_IMAGE_MEDIA_ID,
-} from '../src/config/automation';
+import { AUTOMATED_CONTENT_PREFIX, AUTOMATED_IMAGE_MEDIA_ID } from '../src/config/automation';
 import { insightConfig } from '../src/config/content-types';
+import { loadQtcmCurrentRunAuthor } from '../src/content/current-run-author';
 import {
   getEnvironmentConfig,
   getRequiredEnvironmentVariable,
@@ -21,6 +18,25 @@ test('Insight can be created and updated without server errors', async ({ page }
     'Production execution is disabled for the Insight write test',
   ).not.toBe('production');
   const data = generateConfiguredTestData(insightConfig);
+  const environment = getEnvironmentConfig();
+  const usesCurrentRunAuthor =
+    (environment.target === 'qtcm') ||
+    (environment.target === 'leidos' && environment.tier === 'stage') ||
+    (environment.target === 'benefits' && environment.tier === 'stage');
+  const currentRunAuthor = usesCurrentRunAuthor ? loadQtcmCurrentRunAuthor() : undefined;
+  const runtimeConfig = {
+    ...insightConfig,
+    requiredEntityReferences: insightConfig.requiredEntityReferences?.map((reference) =>
+      reference.label === 'Author' && currentRunAuthor
+        ? {
+            ...reference,
+            expectedLabel: currentRunAuthor.title,
+            expectedId: currentRunAuthor.nodeId,
+            fixtureEditPath: `/node/${currentRunAuthor.nodeId}/edit`,
+          }
+        : reference,
+    ),
+  };
   expect(data.createValues.title.startsWith(AUTOMATED_CONTENT_PREFIX)).toBe(true);
   expect(data.updateValues.title.startsWith(AUTOMATED_CONTENT_PREFIX)).toBe(true);
   await loginToDrupal(page, {
@@ -32,15 +48,15 @@ test('Insight can be created and updated without server errors', async ({ page }
   try {
     const result = await new ContentTypeRunner().run({
       page,
-      config: insightConfig,
+      config: runtimeConfig,
       data,
       monitor,
     });
     expect(result.updated.nodeId).toBe(result.created.nodeId);
     expect(result.created.mediaId).toBe(AUTOMATED_IMAGE_MEDIA_ID);
     expect(result.updated.mediaId).toBe(AUTOMATED_IMAGE_MEDIA_ID);
-    expect(result.created.referenceIds?.Author).toBe(AUTOMATED_AUTHOR_NODE_ID);
-    expect(result.updated.referenceIds?.Author).toBe(AUTOMATED_AUTHOR_NODE_ID);
+    expect(result.created.referenceIds?.Author).toBe(currentRunAuthor?.nodeId ?? insightConfig.requiredEntityReferences?.find((reference) => reference.label === 'Author')?.expectedId);
+    expect(result.updated.referenceIds?.Author).toBe(currentRunAuthor?.nodeId ?? insightConfig.requiredEntityReferences?.find((reference) => reference.label === 'Author')?.expectedId);
     expect(result.updated.title).toBe(data.updateValues.title);
     expect(result.updated.moderation?.moderationStateUsed).toMatch(/draft|unpublished/i);
     monitor.assertNoServerErrors();

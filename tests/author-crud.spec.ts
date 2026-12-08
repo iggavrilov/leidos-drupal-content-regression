@@ -9,6 +9,7 @@ import {
 } from '../src/config/environments';
 import { generateConfiguredTestData } from '../src/data/test-data';
 import { NetworkMonitor } from '../src/diagnostics/network-monitor';
+import { recordQtcmCurrentRunAuthor } from '../src/content/current-run-author';
 
 test('Author can be created and updated without server errors', async ({ page }) => {
   expect(
@@ -39,6 +40,7 @@ test('Author can be created and updated without server errors', async ({ page })
     expect(result.updated.skippedOptionalFields).not.toContain('Biography');
     expect(result.updated.moderation?.moderationStateUsed).toMatch(/draft|unpublished/i);
     monitor.assertNoServerErrors();
+    recordQtcmCurrentRunAuthor(result.updated.nodeId, result.updated.title);
 
     console.log(
       `Author CRUD result: ${JSON.stringify({

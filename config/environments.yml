@@ -1,3 +1,4 @@
+# credentials_profile is retained compatibility metadata. Local auth/assignee values are scoped by target+tier.
 default_environment: leidos
 default_tier: development
 
@@ -5,9 +6,7 @@ environments:
   leidos:
     name: "Leidos"
     credentials_profile: "default"
-    workflow_assignee:
-      username: "igor.gavrilov"
-      id: 17636
+    workflow_assignee: null
     urls:
       development: "https://devv.leidos.com"
       stage: "https://stage.leidos.com"
@@ -15,9 +14,7 @@ environments:
   benefits:
     name: "Benefits"
     credentials_profile: "default"
-    workflow_assignee:
-      username: "igor.gavrilov"
-      id: 15686
+    workflow_assignee: null
     urls:
       development: "https://benefits-dev.leidos.com"
       stage: "https://benefits-stage.leidos.com"
@@ -25,11 +22,10 @@ environments:
   qtcm:
     name: "QTCM"
     credentials_profile: "default"
-    workflow_assignee:
-      username: "igor.gavrilov"
-      id: 21
+    workflow_assignee: null
     urls:
       development: "https://dev.qtcm.com"
+      stage: "https://stage.qtcm.com"
 
   cms:
     name: "Leidos CMS"

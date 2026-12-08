@@ -45,7 +45,7 @@ export function loadPublishingSourceNodes(): PublishingSourceNode[] {
   const selected = getEnvironmentConfig();
   const artifactPath = path.resolve(
     process.cwd(),
-    '.regression-runs/content-regression-created-nodes.json',
+    `.regression-runs/${selected.target}-${selected.tier}-content-regression-created-nodes.json`,
   );
   if (!fs.existsSync(artifactPath)) {
     throw new Error(

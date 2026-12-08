@@ -18,10 +18,10 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'artifacts/basic-page-demo/leidos-stage/report' }]],
   use: {
     baseURL: environment.baseUrl,
-    httpCredentials: { username: credentials.basicAuthUsername, password: credentials.basicAuthPassword },
+    httpCredentials: { username: credentials.basicAuthUsername, password: credentials.basicAuthPassword, origin: environment.baseUrl },
     headless: false,
     launchOptions: { slowMo: 150 },
-    trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'retain-on-failure',
+    trace: 'off', screenshot: 'off', video: 'off',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });
