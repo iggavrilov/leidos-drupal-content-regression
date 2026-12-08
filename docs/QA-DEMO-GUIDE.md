@@ -81,8 +81,8 @@ npm run ui:leidos:stage:headed
 Open the generated HTML directly from:
 
 ```text
-artifacts/smoke/leidos-stage/index.html
-artifacts/smoke/leidos-stage/summary.json
+artifacts/qa/leidos-stage/smoke/index.html
+artifacts/qa/leidos-stage/smoke/summary.json
 artifacts/console-scan/stage/fast/report.html
 artifacts/ui-interaction-demo/stage/report.html
 ```
@@ -215,7 +215,7 @@ click as functional proof.
 While a scanner runs, the terminal prints the exact environment/origin,
 current route number, URL, duration, and PASS/FINDINGS/TIMEOUT/ERROR result.
 Press Ctrl+C once to stop. Completed-page evidence remains in `progress.json`.
-Authenticated smoke reports are separate under `artifacts/smoke/`.
+Authenticated smoke reports are separate under `artifacts/qa/<target>-<tier>/smoke/`.
 
 ## 9:00–11:00 — Open the HTML report
 

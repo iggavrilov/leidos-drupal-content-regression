@@ -87,8 +87,10 @@ const SMOKE_CHECKS = [
 const SMOKE_STATUSES = new Set(['PASS', 'FAIL', 'BLOCKED', 'NOT VERIFIED']);
 
 function normalizeSmoke(root, target, now) {
-  const summary = readArtifact(root, `artifacts/smoke/${target}/summary.json`);
-  const fallbackReport = fileArtifact(root, `artifacts/smoke/${target}/index.html`);
+  const currentBase = `artifacts/qa/${target}/smoke`;
+  const base = fs.existsSync(path.join(root, currentBase, 'summary.json')) ? currentBase : `artifacts/smoke/${target}`;
+  const summary = readArtifact(root, `${base}/summary.json`);
+  const fallbackReport = fileArtifact(root, `${base}/index.html`);
   const expectedUrl = target === 'leidos-stage' ? 'https://stage.leidos.com' : 'https://benefits-stage.leidos.com';
   if (!summary.available) return {
     target, environment: expectedUrl, report: fallbackReport,
@@ -109,7 +111,7 @@ function normalizeSmoke(root, target, now) {
     };
   });
   const reportPath = typeof data.htmlReportPath === 'string' && safeArtifactPath(data.htmlReportPath)
-    ? data.htmlReportPath : `artifacts/smoke/${target}/index.html`;
+    ? data.htmlReportPath : `${base}/index.html`;
   const report = fileArtifact(root, reportPath);
   const targetMatches = data.targetUrl === expectedUrl;
   const recordedStatus = SMOKE_STATUSES.has(data.overallResult) ? data.overallResult : 'NOT VERIFIED';

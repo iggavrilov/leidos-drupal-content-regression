@@ -112,3 +112,5 @@ test('smoke reporter redacts common secret-bearing error text', () => {
   assert.doesNotMatch(output, /abc|session|hunter2|user:pass/);
   assert.match(output, /REDACTED/);
 });
+
+test('shared launcher smoke evidence is preferred over historical legacy data',()=>{const root=tempRoot();writeJson(root,'artifacts/smoke/leidos-stage/summary.json',{targetUrl:'https://stage.leidos.com',overallResult:'FAIL'});writeJson(root,'artifacts/qa/leidos-stage/smoke/summary.json',{targetUrl:'https://stage.leidos.com',overallResult:'PASS',executedAt:'2026-12-08T10:00:00Z',checks:{httpBasicAuthentication:{status:'PASS'},drupalLogin:{status:'PASS'},adminContentAccessibility:{status:'PASS'}}});const report=path.join(root,'artifacts/qa/leidos-stage/smoke/index.html');fs.writeFileSync(report,'<html></html>');const smoke=normalizeSmoke(root,'leidos-stage',new Date('2026-12-08T11:00:00Z'));assert.equal(smoke.status,'PASS');assert.equal(smoke.report.available,true);});
